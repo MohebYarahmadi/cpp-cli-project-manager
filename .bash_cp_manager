@@ -1,0 +1,806 @@
+# C++ Project Manager (cp) - A CLI tool for C++ project management
+cp() {
+    # Colors for output
+    local RED='\033[0;31m'
+    local GREEN='\033[0;32m'
+    local YELLOW='\033[1;33m'
+    local BLUE='\033[0;34m'
+    local NC='\033[0m' # No Color
+
+    # Function to display help
+    show_help() {
+        echo -e "${GREEN}C++ Project Manager (cp) - Help${NC}"
+        echo "=================================="
+        echo -e "${BLUE}Project Creation:${NC}"
+        echo "  cp new -cli <project_name>    - Create a C++ console project"
+        echo "  cp new -sfml <project_name>   - Create a C++ SFML project"
+        echo "  cp new -qt <project_name>     - Create a C++ Qt project"
+        echo "  cp new -opengl <project_name> - Create a C++ OpenGL project"
+        echo ""
+        echo -e "${BLUE}Build & Run:${NC}"
+        echo "  cp make                       - Run makefile in current directory"
+        echo "  cp run <file_name>            - Compile and run a single file"
+        echo "  cp build                      - Build project using CMake (if available)"
+        echo "  cp clean                      - Clean build files"
+        echo ""
+        echo -e "${BLUE}Project Management:${NC}"
+        echo "  cp init                       - Initialize project in current directory"
+        echo "  cp add <file_name>            - Add new C++ file to project"
+        echo "  cp add -h <header_name>       - Add new header file to project"
+        echo "  cp list                       - List project files"
+        echo "  cp info                       - Show project information"
+        echo ""
+        echo -e "${BLUE}Utilities:${NC}"
+        echo "  cp help, cp -h                - Show this help message"
+        echo "  cp version                    - Show version information"
+        echo "  cp setup                      - Setup development environment"
+        echo ""
+        echo -e "${YELLOW}Examples:${NC}"
+        echo "  cp new -cli myapp"
+        echo "  cp run main.cpp"
+        echo "  cp add utils.cpp"
+    }
+
+    # Function to create console project
+    create_console_project() {
+        local project_name=$1
+        local dir_name=$(basename "$project_name")
+        
+        echo -e "${GREEN}Creating console project: $dir_name${NC}"
+        
+        mkdir -p "$dir_name/src" "$dir_name/include" "$dir_name/bin" "$dir_name/docs"
+        
+        # Create main.cpp with C++20 features
+        cat > "$dir_name/src/main.cpp" << 'EOF'
+#include <iostream>
+#include <vector>
+#include <ranges>
+#include "utils.h"
+
+int main() {
+    std::cout << "Hello from " << PROJECT_NAME << "!" << std::endl;
+    
+    // Demonstrate C++20 features
+    std::vector<int> numbers{1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+    
+    std::cout << "Even numbers: ";
+    for (int n : numbers | std::views::filter([](int x) { return x % 2 == 0; })) {
+        std::cout << n << " ";
+    }
+    std::cout << std::endl;
+    
+    int result = add(5, 3);
+    std::cout << "5 + 3 = " << result << std::endl;
+    
+    return 0;
+}
+EOF
+
+        # Create header file
+        cat > "$dir_name/include/utils.h" << EOF
+#ifndef UTILS_H
+#define UTILS_H
+
+#define PROJECT_NAME "$dir_name"
+
+int add(int a, int b);
+int multiply(int a, int b);
+
+#endif
+EOF
+
+        # Create implementation file
+        cat > "$dir_name/src/utils.cpp" << 'EOF'
+#include "utils.h"
+
+int add(int a, int b) {
+    return a + b;
+}
+
+int multiply(int a, int b) {
+    return a * b;
+}
+EOF
+
+        # Create Makefile with C++20 and -I./include
+        cat > "$dir_name/Makefile" << EOF
+# Makefile for $dir_name
+CXX = g++
+CXXFLAGS = -Wall -Wextra -std=c++20 -I./include
+TARGET = bin/$dir_name
+SRC = \$(wildcard src/*.cpp)
+OBJ = \$(SRC:.cpp=.o)
+
+\$(TARGET): \$(OBJ)
+	\$(CXX) \$(CXXFLAGS) -o \$@ \$^
+	@echo "Build complete: \$@"
+
+%.o: %.cpp
+	\$(CXX) \$(CXXFLAGS) -c \$< -o \$@
+
+clean:
+	rm -f src/*.o \$(TARGET)
+	@echo "Clean complete"
+
+run: \$(TARGET)
+	./\$(TARGET)
+
+.PHONY: clean run
+EOF
+
+        # Create README
+        cat > "$dir_name/README.md" << EOF
+# $dir_name
+
+A C++ console application using C++20 features.
+
+## Build
+\`\`\`bash
+make
+\`\`\`
+
+## Run
+\`\`\`bash
+make run
+\`\`\`
+
+## Clean
+\`\`\`bash
+make clean
+\`\`\`
+EOF
+
+        echo -e "${GREEN}Project '$dir_name' created successfully!${NC}"
+        echo -e "${BLUE}Navigate to the project directory: cd $dir_name${NC}"
+    }
+
+    # Function to create SFML project
+    create_sfml_project() {
+        local project_name=$1
+        local dir_name=$(basename "$project_name")
+        
+        echo -e "${GREEN}Creating SFML project: $dir_name${NC}"
+        
+        mkdir -p "$dir_name/src" "$dir_name/include" "$dir_name/bin" "$dir_name/assets"
+        
+        # Create main.cpp for SFML
+        cat > "$dir_name/src/main.cpp" << 'EOF'
+#include <SFML/Graphics.hpp>
+#include <iostream>
+#include <format>
+
+int main() {
+    sf::RenderWindow window(sf::VideoMode(800, 600), "SFML Project");
+    
+    sf::CircleShape shape(100.f);
+    shape.setFillColor(sf::Color::Green);
+    shape.setPosition(300, 200);
+    
+    // C++20 format example
+    std::cout << std::format("Window size: {}x{}", 800, 600) << std::endl;
+    
+    while (window.isOpen()) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed)
+                window.close();
+        }
+        
+        window.clear();
+        window.draw(shape);
+        window.display();
+        }
+        
+        return 0;
+}
+EOF
+
+        # Create Makefile for SFML with C++20 and -I./include
+        cat > "$dir_name/Makefile" << EOF
+# Makefile for SFML project: $dir_name
+CXX = g++
+CXXFLAGS = -Wall -Wextra -std=c++20 -I./include
+SFML_FLAGS = -lsfml-graphics -lsfml-window -lsfml-system
+TARGET = bin/$dir_name
+SRC = \$(wildcard src/*.cpp)
+OBJ = \$(SRC:.cpp=.o)
+
+\$(TARGET): \$(OBJ)
+	\$(CXX) \$(CXXFLAGS) -o \$@ \$^ \$(SFML_FLAGS)
+	@echo "SFML build complete: \$@"
+
+%.o: %.cpp
+	\$(CXX) \$(CXXFLAGS) -c \$< -o \$@
+
+clean:
+	rm -f src/*.o \$(TARGET)
+	@echo "Clean complete"
+
+run: \$(TARGET)
+	./\$(TARGET)
+
+.PHONY: clean run
+EOF
+
+        # Create README for SFML
+        cat > "$dir_name/README.md" << EOF
+# $dir_name - SFML Project
+
+A C++ project using SFML graphics library with C++20 features.
+
+## Dependencies
+- SFML development libraries
+\`\`\`bash
+# Ubuntu/Debian
+sudo apt-get install libsfml-dev
+
+# Fedora
+sudo dnf install SFML-devel
+\`\`\`
+
+## Build
+\`\`\`bash
+make
+\`\`\`
+
+## Run
+\`\`\`bash
+make run
+\`\`\`
+EOF
+
+        echo -e "${GREEN}SFML project '$dir_name' created successfully!${NC}"
+        echo -e "${YELLOW}Note: Make sure SFML is installed on your system${NC}"
+    }
+
+    # Function to create Qt project
+    create_qt_project() {
+        local project_name=$1
+        local dir_name=$(basename "$project_name")
+        
+        echo -e "${GREEN}Creating Qt project: $dir_name${NC}"
+        
+        mkdir -p "$dir_name/src" "$dir_name/include" "$dir_name/bin" "$dir_name/ui"
+        
+        # Create main.cpp for Qt with C++20 features
+        cat > "$dir_name/src/main.cpp" << 'EOF'
+#include <QApplication>
+#include <QPushButton>
+#include <QWidget>
+#include <iostream>
+#include <format>
+
+int main(int argc, char *argv[]) {
+    QApplication app(argc, argv);
+    
+    QWidget window;
+    window.setFixedSize(400, 300);
+    window.setWindowTitle("Qt Application");
+    
+    QPushButton button("Click me!", &window);
+    button.setGeometry(150, 120, 100, 30);
+    
+    QObject::connect(&button, &QPushButton::clicked, []() {
+        // C++20 format example
+        std::cout << std::format("Button clicked at: {}", "now") << std::endl;
+    });
+    
+    window.show();
+    return app.exec();
+}
+EOF
+
+        # Create CMakeLists.txt for Qt with C++20
+        cat > "$dir_name/CMakeLists.txt" << EOF
+cmake_minimum_required(VERSION 3.16)
+project($dir_name)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets)
+
+qt6_standard_project_setup()
+
+include_directories(./include)
+
+set(SOURCES
+    src/main.cpp
+)
+
+add_executable(\${PROJECT_NAME} \${SOURCES})
+
+target_link_libraries(\${PROJECT_NAME} Qt6::Core Qt6::Widgets)
+
+install(TARGETS \${PROJECT_NAME} DESTINATION bin)
+EOF
+
+        # Create README for Qt
+        cat > "$dir_name/README.md" << EOF
+# $dir_name - Qt Project
+
+A C++ project using Qt framework with C++20 features.
+
+## Dependencies
+- Qt6 development libraries
+- CMake
+\`\`\`bash
+# Ubuntu/Debian
+sudo apt-get install qt6-base-dev cmake
+
+# Fedora
+sudo dnf install qt6-qtbase-devel cmake
+\`\`\`
+
+## Build
+\`\`\`bash
+mkdir build && cd build
+cmake ..
+make
+\`\`\`
+
+## Run
+\`\`\`bash
+./$dir_name
+\`\`\`
+EOF
+
+        echo -e "${GREEN}Qt project '$dir_name' created successfully!${NC}"
+        echo -e "${YELLOW}Note: Make sure Qt6 and CMake are installed on your system${NC}"
+        echo -e "${BLUE}Build with: mkdir build && cd build && cmake .. && make${NC}"
+    }
+
+    # Function to create OpenGL project
+    create_opengl_project() {
+        local project_name=$1
+        local dir_name=$(basename "$project_name")
+        
+        echo -e "${GREEN}Creating OpenGL project: $dir_name${NC}"
+        
+        mkdir -p "$dir_name/src" "$dir_name/include" "$dir_name/bin" "$dir_name/assets/shaders"
+        
+        # Create main.cpp for OpenGL with C++20 features
+        cat > "$dir_name/src/main.cpp" << 'EOF'
+#include <GL/glew.h>
+#include <GLFW/glfw3.h>
+#include <iostream>
+#include <format>
+
+const char* vertexShaderSource = "#version 330 core\n"
+    "layout (location = 0) in vec3 aPos;\n"
+    "void main()\n"
+    "{\n"
+    "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
+    "}\0";
+
+const char* fragmentShaderSource = "#version 330 core\n"
+    "out vec4 FragColor;\n"
+    "void main()\n"
+    "{\n"
+    "   FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
+    "}\n\0";
+
+void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
+    glViewport(0, 0, width, height);
+}
+
+int main() {
+    if (!glfwInit()) {
+        std::cerr << "Failed to initialize GLFW" << std::endl;
+        return -1;
+    }
+
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+
+    GLFWwindow* window = glfwCreateWindow(800, 600, "OpenGL Project", NULL, NULL);
+    if (!window) {
+        std::cerr << "Failed to create GLFW window" << std::endl;
+        glfwTerminate();
+        return -1;
+    }
+
+    glfwMakeContextCurrent(window);
+    glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
+
+    if (glewInit() != GLEW_OK) {
+        std::cerr << "Failed to initialize GLEW" << std::endl;
+        return -1;
+    }
+
+    // C++20 format example
+    std::cout << std::format("OpenGL context created successfully") << std::endl;
+
+    // Create shaders and setup OpenGL here...
+
+    while (!glfwWindowShouldClose(window)) {
+        glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+
+        // Render here...
+
+        glfwSwapBuffers(window);
+        glfwPollEvents();
+    }
+
+    glfwTerminate();
+    return 0;
+}
+EOF
+
+        # Create Makefile for OpenGL with C++20 and -I./include
+        cat > "$dir_name/Makefile" << EOF
+# Makefile for OpenGL project: $dir_name
+CXX = g++
+CXXFLAGS = -Wall -Wextra -std=c++20 -I./include
+GLFW_FLAGS = -lglfw -lGLEW -lGL
+TARGET = bin/$dir_name
+SRC = \$(wildcard src/*.cpp)
+OBJ = \$(SRC:.cpp=.o)
+
+\$(TARGET): \$(OBJ)
+	\$(CXX) \$(CXXFLAGS) -o \$@ \$^ \$(GLFW_FLAGS)
+	@echo "OpenGL build complete: \$@"
+
+%.o: %.cpp
+	\$(CXX) \$(CXXFLAGS) -c \$< -o \$@
+
+clean:
+	rm -f src/*.o \$(TARGET)
+	@echo "Clean complete"
+
+run: \$(TARGET)
+	./\$(TARGET)
+
+.PHONY: clean run
+EOF
+
+        # Create README for OpenGL
+        cat > "$dir_name/README.md" << EOF
+# $dir_name - OpenGL Project
+
+A C++ project using OpenGL for graphics with C++20 features.
+
+## Dependencies
+- GLFW
+- GLEW
+- OpenGL development libraries
+\`\`\`bash
+# Ubuntu/Debian
+sudo apt-get install libglfw3-dev libglew-dev libgl1-mesa-dev
+
+# Fedora
+sudo dnf install glfw-devel glew-devel mesa-libGL-devel
+\`\`\`
+
+## Build
+\`\`\`bash
+make
+\`\`\`
+
+## Run
+\`\`\`bash
+make run
+\`\`\`
+EOF
+
+        echo -e "${GREEN}OpenGL project '$dir_name' created successfully!${NC}"
+        echo -e "${YELLOW}Note: Make sure OpenGL dependencies are installed on your system${NC}"
+    }
+
+    # Function to run makefile
+    run_make() {
+        if [ -f "Makefile" ] || [ -f "makefile" ]; then
+            make
+        else
+            echo -e "${RED}Error: No Makefile found in current directory${NC}"
+            return 1
+        fi
+    }
+
+    # Function to compile and run single file with C++20 and -I./include
+    compile_and_run() {
+        local file_name=$1
+        local base_name=$(basename "$file_name" .cpp)
+        
+        if [ ! -f "$file_name" ]; then
+            echo -e "${RED}Error: File '$file_name' not found${NC}"
+            return 1
+        fi
+        
+        echo -e "${GREEN}Compiling $file_name...${NC}"
+        g++ -std=c++20 -Wall -Wextra -I./include "$file_name" -o "$base_name"
+        
+        if [ $? -eq 0 ]; then
+            echo -e "${GREEN}Running $base_name...${NC}"
+            echo "=================================="
+            ./"$base_name"
+            echo "=================================="
+            # Clean up executable
+            rm "$base_name"
+        else
+            echo -e "${RED}Compilation failed${NC}"
+            return 1
+        fi
+    }
+
+    # Function to initialize project in current directory
+    init_project() {
+        echo -e "${GREEN}Initializing project in current directory...${NC}"
+        
+        mkdir -p src include bin docs
+        
+        # Create basic main.cpp if it doesn't exist
+        if [ ! -f "src/main.cpp" ]; then
+            cat > "src/main.cpp" << 'EOF'
+#include <iostream>
+#include <format>
+
+int main() {
+    std::cout << std::format("Hello from C++{} Project!", 20) << std::endl;
+    return 0;
+}
+EOF
+        fi
+        
+        # Create basic Makefile if it doesn't exist with C++20 and -I./include
+        if [ ! -f "Makefile" ]; then
+            cat > "Makefile" << 'EOF'
+CXX = g++
+CXXFLAGS = -Wall -Wextra -std=c++20 -I./include
+TARGET = bin/program
+SRC = $(wildcard src/*.cpp)
+OBJ = $(SRC:.cpp=.o)
+
+$(TARGET): $(OBJ)
+	$(CXX) $(CXXFLAGS) -o $@ $^
+	@echo "Build complete: $@"
+
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+clean:
+	rm -f src/*.o $(TARGET)
+	@echo "Clean complete"
+
+run: $(TARGET)
+	./$(TARGET)
+
+.PHONY: clean run
+EOF
+        fi
+        
+        echo -e "${GREEN}Project initialized successfully!${NC}"
+    }
+
+    # Function to add new file
+    add_file() {
+        local file_name=$1
+        local file_type=$2
+        
+        if [ "$file_type" = "-h" ]; then
+            local full_path="include/$file_name"
+            if [[ ! "$file_name" == *.h ]]; then
+                full_path="include/${file_name}.h"
+            fi
+            
+            if [ -f "$full_path" ]; then
+                echo -e "${YELLOW}Warning: Header file already exists${NC}"
+                return
+            fi
+            
+            # Create header file with include guards
+            local guard_name=$(echo "$file_name" | tr '[:lower:]' '[:upper:]' | tr './' '_')
+            cat > "$full_path" << EOF
+#ifndef ${guard_name}_H
+#define ${guard_name}_H
+
+// Your header content here
+
+#endif
+EOF
+            echo -e "${GREEN}Created header: $full_path${NC}"
+            
+        else
+            local full_path="src/$file_name"
+            if [[ ! "$file_name" == *.cpp ]]; then
+                full_path="src/${file_name}.cpp"
+            fi
+            
+            if [ -f "$full_path" ]; then
+                echo -e "${YELLOW}Warning: Source file already exists${NC}"
+                return
+            fi
+            
+            # Create source file
+            cat > "$full_path" << 'EOF'
+#include <iostream>
+// Add your includes here
+
+// Your implementation here
+
+EOF
+            echo -e "${GREEN}Created source file: $full_path${NC}"
+        fi
+    }
+
+    # Function to list project files
+    list_files() {
+        echo -e "${GREEN}Project structure:${NC}"
+        echo "===================="
+        find . -name "*.cpp" -o -name "*.h" -o -name "Makefile" -o -name "CMakeLists.txt" | sort
+        echo "===================="
+    }
+
+    # Function to show project info
+    show_info() {
+        echo -e "${GREEN}Project Information:${NC}"
+        echo "===================="
+        
+        if [ -f "Makefile" ]; then
+            echo -e "${BLUE}Build system:${NC} Make"
+        elif [ -f "CMakeLists.txt" ]; then
+            echo -e "${BLUE}Build system:${NC} CMake"
+        else
+            echo -e "${BLUE}Build system:${NC} None detected"
+        fi
+        
+        local cpp_files=$(find . -name "*.cpp" | wc -l)
+        local header_files=$(find . -name "*.h" -o -name "*.hpp" | wc -l)
+        
+        echo -e "${BLUE}Source files:${NC} $cpp_files"
+        echo -e "${BLUE}Header files:${NC} $header_files"
+        echo "===================="
+    }
+
+    # Function to clean build files
+    clean_project() {
+        echo -e "${GREEN}Cleaning build files...${NC}"
+        
+        # Remove object files
+        find . -name "*.o" -delete
+        find . -name "*.gch" -delete
+        
+        # Remove binaries
+        if [ -d "bin" ]; then
+            rm -f bin/*
+        fi
+        
+        # Remove CMake build files
+        if [ -d "build" ]; then
+            rm -rf build/*
+        fi
+        
+        echo -e "${GREEN}Clean complete!${NC}"
+    }
+
+    # Function to setup development environment
+    setup_environment() {
+        echo -e "${GREEN}Setting up C++ development environment...${NC}"
+        
+        # Check and install essential tools
+        local packages=("g++" "make" "cmake" "gdb" "valgrind")
+        
+        for pkg in "${packages[@]}"; do
+            if ! command -v $pkg &> /dev/null; then
+                echo -e "${YELLOW}Installing $pkg...${NC}"
+                if command -v apt-get &> /dev/null; then
+                    sudo apt-get install -y $pkg
+                elif command -v dnf &> /dev/null; then
+                    sudo dnf install -y $pkg
+                elif command -v yum &> /dev/null; then
+                    sudo yum install -y $pkg
+                else
+                    echo -e "${RED}Package manager not detected. Please install $pkg manually.${NC}"
+                fi
+            else
+                echo -e "${GREEN}$pkg is already installed${NC}"
+            fi
+        done
+        
+        echo -e "${GREEN}Environment setup complete!${NC}"
+    }
+
+    # Function to show version
+    show_version() {
+        echo -e "${GREEN}C++ Project Manager v1.0${NC}"
+        echo "Created for C++ project management"
+        echo "Author: Moheb Yarahmadi"
+    }
+
+    # Main command parser
+    case "$1" in
+        "new")
+            case "$2" in
+                "-cli")
+                    if [ -z "$3" ]; then
+                        echo -e "${RED}Error: Project name required${NC}"
+                        return 1
+                    fi
+                    create_console_project "$3"
+                    ;;
+                "-sfml")
+                    if [ -z "$3" ]; then
+                        echo -e "${RED}Error: Project name required${NC}"
+                        return 1
+                    fi
+                    create_sfml_project "$3"
+                    ;;
+                "-qt")
+                    if [ -z "$3" ]; then
+                        echo -e "${RED}Error: Project name required${NC}"
+                        return 1
+                    fi
+                    create_qt_project "$3"
+                    ;;
+                "-opengl")
+                    if [ -z "$3" ]; then
+                        echo -e "${RED}Error: Project name required${NC}"
+                        return 1
+                    fi
+                    create_opengl_project "$3"
+                    ;;
+                *)
+                    echo -e "${RED}Error: Unknown project type '$2'${NC}"
+                    echo "Use: cp new -cli <name>, cp new -sfml <name>, cp new -qt <name>, or cp new -opengl <name>"
+                    return 1
+                    ;;
+            esac
+            ;;
+            
+        "make")
+            run_make
+            ;;
+            
+        "run")
+            if [ -z "$2" ]; then
+                echo -e "${RED}Error: File name required${NC}"
+                return 1
+            fi
+            compile_and_run "$2"
+            ;;
+            
+        "init")
+            init_project
+            ;;
+            
+        "add")
+            if [ -z "$2" ]; then
+                echo -e "${RED}Error: File name required${NC}"
+                return 1
+            fi
+            add_file "$2" "$3"
+            ;;
+            
+        "list")
+            list_files
+            ;;
+            
+        "info")
+            show_info
+            ;;
+            
+        "clean")
+            clean_project
+            ;;
+            
+        "setup")
+            setup_environment
+            ;;
+            
+        "version")
+            show_version
+            ;;
+            
+        "help"|"-h"|"--help"|"")
+            show_help
+            ;;
+            
+        *)
+            echo -e "${RED}Error: Unknown command '$1'${NC}"
+            echo "Use 'cp help' to see available commands"
+            return 1
+            ;;
+    esac
+}
